@@ -1,4 +1,5 @@
 import random
+from itertools import islice
 from micrograd.engine import Value
 
 class Module:
@@ -33,6 +34,9 @@ class Layer(Module):
         self.neurons = [Neuron(nin, **kwargs) for _ in range(nout)]
 
     def __call__(self, x):
+        if len(self.neurons) > 1 and iter(x) is x:
+            # Share one-shot inputs without consuming more than one neuron needs.
+            x = tuple(islice(x, len(self.neurons[0].w)))
         out = [n(x) for n in self.neurons]
         return out[0] if len(out) == 1 else out
 
